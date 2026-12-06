@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team Meeting Scheduler — Prototype</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--line:#dfe1e6;--text:#1f2430;--muted:#5f6675;--accent:#2f6fde;--accent-soft:#e8f0fd;--ok:#1f8a4c;--ok-soft:#e6f4ec;--warn:#9a6212;--warn-soft:#fdf4e3;--bad:#b3321f;--bad-soft:#fbeaea;--cell:#fafbfc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.app{max-width:1100px;margin:auto;padding:0 24px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);border-bottom:1px solid var(--line);padding:12px 24px;margin:0 -24px 20px}
+.brand{display:flex;align-items:baseline;gap:10px}.brand b{font-size:17px}
+.clocks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}.clock{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}.clock span{color:var(--muted);font-size:12.5px}.clock b{font-size:16px;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.small{font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:#fff;padding:7px 12px;font:inherit;cursor:pointer}.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.layout{display:grid;grid-template-columns:200px 1fr;gap:20px}
+.side,.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.side{padding:10px;height:max-content;position:sticky;top:15px}
+.nav{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:6px;background:none;color:var(--text);margin:2px 0;cursor:pointer;font:inherit}
+.nav:hover{background:#f3f4f6}.nav[aria-current=page]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.nav .st{float:right;font-size:11px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);font-weight:700}
+h1{font-size:22px;margin:4px 0}h2{font-size:15px;margin:0 0 6px}h3{font-size:13px;margin:14px 0 6px}.sub{color:var(--muted);margin:0}
+.btn{padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text);cursor:pointer;font:inherit}
+.btn:hover:not(:disabled){background:#f3f4f6}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.status{display:inline-block;padding:4px 10px;border-radius:14px;font-weight:600;font-size:12.5px;background:var(--warn-soft);color:var(--warn)}.status.final{background:var(--ok-soft);color:var(--ok)}
+.steps{display:flex;gap:6px;margin:0 0 16px}.steps i{height:5px;background:#e3e6ea;border-radius:4px;flex:1}.steps i.on{background:var(--accent)}
+.cols{display:grid;grid-template-columns:1.6fr .8fr;gap:16px}.card{padding:16px 18px;margin-bottom:16px}.desc{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}
+.person{background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.person b{font-size:13px}.person small{display:block;color:var(--muted);font-size:11.5px}.time{font-size:17px;font-weight:600;margin-top:6px}
+.tag{display:inline-block;font-size:11.5px;border-radius:12px;padding:2px 8px;background:#eef0f3;color:var(--muted)}
+.good{color:var(--ok);background:var(--ok-soft)}.possible{color:var(--warn);background:var(--warn-soft)}.bad{color:var(--bad);background:var(--bad-soft)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:6px 0 10px}
+.option{display:grid;grid-template-columns:1fr 2.2fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0;background:#fff}
+.option.sel{border-color:var(--ok);background:var(--ok-soft)}.option b{font-size:13px}.option small{display:block;color:var(--muted);font-size:11.5px}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.times div{border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--cell)}.times small{display:block;color:var(--muted);font-size:11.5px}.times div.me{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.times div.out{border-color:#e0b25a;background:var(--warn-soft)}
+.notice{padding:10px 12px;border-radius:8px;background:var(--accent-soft);border:1px solid #bcd1f6;color:#23478f;font-size:12.5px;margin-top:12px}
+.notice.warn{background:var(--warn-soft);border-color:#e8c26a;color:#79500c}.notice.okn{background:var(--ok-soft);border-color:#a9d8bc;color:#155d34}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}.row:last-child{border:0}.row span{color:var(--muted);text-align:right}
+.resp{border:1px solid var(--line);background:var(--cell);border-radius:8px;padding:10px 12px;margin:8px 0}
+.choices{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.choices button{padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;font:inherit;font-size:12px;cursor:pointer}
+.choices button[aria-pressed=true].g{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+.choices button[aria-pressed=true].a{background:var(--warn-soft);border-color:#c98a1e;color:var(--warn);font-weight:600}
+.choices button[aria-pressed=true].r{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);font-weight:600}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0}
+.field{display:block;width:100%;padding:8px;background:#fff;border:1px solid var(--line);border-radius:6px;color:var(--text);margin-top:4px;font:inherit}
+table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600}
+.bar{height:6px;background:#e3e6ea;border-radius:5px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#d99a2b}
+.flow{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.confirmed{background:var(--ok-soft);border:2px solid var(--ok);border-radius:8px;padding:14px}.confirmed h2{color:var(--ok)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:10}
+.modalback{display:none;position:fixed;inset:0;background:rgba(31,36,48,.45);align-items:center;justify-content:center;padding:20px;z-index:5}.modalback.show{display:flex}
+.modal{max-width:480px;background:#fff;border-radius:10px;padding:22px}.modal p{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin:24px 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;display:flex;overflow:auto}.nav{white-space:nowrap;width:auto}.cols{grid-template-columns:1fr}}
+@media(max-width:580px){.app{padding:0 13px}.top{margin:0 -13px 16px;padding:12px 13px}.people{grid-template-columns:1fr}.option{grid-template-columns:1fr}}
+</style></head>
+<body><div class="app">
+<header class="top"><div class="brand"><b>Team Meeting Scheduler</b><span class="muted small">Prototype · sample data only</span></div>
+<div><span class="muted small" id="viewLbl">Viewing as</span> <span class="seg" role="group" aria-labelledby="viewLbl" id="roles"></span></div></header>
+<div class="layout"><nav class="side" aria-label="Workspace" id="nav"></nav>
+<main>
+<div class="head"><div><div class="eyebrow">Distributed student team · Project sync</div><h1 id="title"></h1><p class="sub" id="subtitle"></p></div>
+<div class="btnrow"><span class="status" id="status"></span><button class="btn" id="scenario">Scenario</button><button class="btn" id="reset">↻ Reset</button></div></div>
+<div class="clocks" id="clocks" role="group" aria-label="Current local time for each teammate"></div>
+<div class="steps" id="steps"></div>
+<div id="view"></div>
+<footer>Interactive course-project prototype · No invitations or calendar events are sent</footer>
+</main></div></div>
+<div class="modalback" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal"><h2 id="mt">Scheduling scenario</h2><p>A three-person student team needs a 60-minute project sync in early December. Seyed (organizer) is in Seattle, Luel is in Washington DC, and Ahmed is in Melbourne. Use “Viewing as” (top right) to switch between the organizer and each participant.</p><p><b>Prototype note:</b> All times, responses and history are sample data computed in your browser.</p><button class="btn primary" id="close">Got it</button></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* ---------- Single source of truth ---------- */
+const P=[
+ {id:'seyed',name:'Seyed',city:'Seattle',cc:'US',tz:'America/Los_Angeles',pref:[[10,22]],org:1},
+ {id:'luel',name:'Luel',city:'Washington DC',cc:'US',tz:'America/New_York',pref:[[8,12],[14,18]]},
+ {id:'ahmed',name:'Ahmed',city:'Melbourne',cc:'AU',tz:'Australia/Melbourne',pref:[[7,21]]}];
+const DUR=60,ORG=P[0],pid=id=>P.find(p=>p.id===id);
+const z2=n=>String(n).padStart(2,'0');
+function parts(ms,tz){const f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ms)),g=t=>+f.find(x=>x.type===t).value;return Date.UTC(g('year'),g('month')-1,g('day'),g('hour')%24,g('minute'),g('second'))}
+const off=(ms,tz)=>parts(ms,tz)-Math.floor(ms/1000)*1000;
+function toUtc(str,tz){const[d,t]=str.split('T'),[y,m,dd]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number),g=Date.UTC(y,m-1,dd,h,mi);let ms=g-off(g,tz);return g-off(ms,tz)}
+const hourOf=(ms,tz)=>{const d=new Date(parts(ms,tz));return d.getUTCHours()+d.getUTCMinutes()/60};
+const fT=(ms,tz)=>new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit'}).format(new Date(ms));
+const fD=(ms,tz)=>new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',month:'short',day:'numeric'}).format(new Date(ms));
+function abbr(ms,tz){const a=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'short'}).formatToParts(new Date(ms)).find(x=>x.type==='timeZoneName').value;if(/^GMT[+-]/.test(a)&&tz==='Australia/Melbourne')return off(ms,tz)/36e5===11?'AEDT':'AEST';return a}
+const hr=h=>`${((h+11)%12)+1} ${h%24<12?'AM':'PM'}`;
+const outside=(ms,p)=>{const s=hourOf(ms,p.tz);return !p.pref.some(r=>s>=r[0]&&s+DUR/60<=r[1])};
+const prefTxt=p=>p.pref.map(r=>hr(r[0])+'–'+hr(r[1])).join(', ');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fit=ms=>P.filter(p=>!outside(ms,p)).length;
+const rng=(ms,tz)=>`${fD(ms,tz)} · ${fT(ms,tz)}–${fT(ms+DUR*6e4,tz)} ${abbr(ms,tz)}`;
+const START=[toUtc('2026-12-01T08:00',ORG.tz),toUtc('2026-12-01T14:00',ORG.tz),toUtc('2026-12-02T15:00',ORG.tz)];
+const HIST=['2026-11-24T08:00','2026-11-17T14:00','2026-11-10T07:00','2026-11-03T13:00'].map(s=>toUtc(s,ORG.tz));
+const ANS={g:['prefer','Preferred'],a:['maybe','Possible'],r:['no','Unavailable']};
+const TABS={options:['Meeting options','Review the proposed times in everyone’s local time.'],responses:['Team responses','Say which times work, or suggest another time.'],history:['Meeting history','Past inconvenience is context for the organizer, not an automatic rule.'],confirm:['Confirmation','A proposal is not a meeting until the organizer confirms it.']};
+const ORDER=['options','responses','history','confirm'];
+
+/* ---------- State ---------- */
+let S;const fresh=()=>({role:'seyed',tab:'options',opts:[...START],sent:false,resp:{},draft:{},alts:[],pick:null,done:null});
+S=fresh();
+const me=()=>pid(S.role),isOrg=()=>S.role==='seyed';
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+const RP=P.filter(p=>!p.org);
+const draftOf=id=>S.draft[id]||S.resp[id]||{};
+const tally=i=>{const c={prefer:0,maybe:0,no:0,none:0};RP.forEach(p=>{const r=S.resp[p.id];if(!r)c.none++;else c[r[i]||'none']++});return c};
+
+/* ---------- Views ---------- */
+function people(ms,viewer){return `<div class="people">${P.map(p=>{const o=outside(ms,p);return `<div class="person"><b>${p.name}${p.org?' · Organizer':''}</b><small>${p.city}</small><div class="time">${fT(ms,p.tz)}</div><small>${fD(ms,p.tz)} · ${abbr(ms,p.tz)}</small><span class="tag ${o?'bad':'good'}" style="margin-top:6px">${o?'⚑ Outside':'✓ Within'} preferred ${prefTxt(p)}</span></div>`}).join('')}</div>`}
+function cells(ms){return `<div class="times">${P.map(p=>`<div class="${outside(ms,p)?'out':''}${p.id===S.role?' me':''}"><small>${p.city}${p.id===S.role?' · you':''}</small><b>${fT(ms,p.tz)}</b><small>${fD(ms,p.tz)} ${abbr(ms,p.tz)}</small>${outside(ms,p)?'<small>⚑ outside preferred</small>':''}</div>`).join('')}</div>`}
+function optCard(ms,i,extra=''){const n=fit(ms);return `<div class="option ${S.done===i?'sel':''}"><div><b>Option ${i+1}</b><small>${fD(ms,me().tz)} your time</small></div>${cells(ms)}<div style="text-align:right"><span class="tag ${n===3?'good':'possible'}">${n} of 3 preferred</span>${extra}</div></div>`}
+
+function prefCard(){return `<div class="card"><h2>Preferred hours</h2><p class="desc">Already set by each teammate. A meeting must fit entirely inside one range, or it is flagged for everyone.</p>${P.map(p=>`<div class="row"><b>${p.name}${p.id===S.role?' (you)':''}</b><span>${prefTxt(p)} ${abbr(S.opts[0],p.tz)}</span></div>`).join('')}</div>`}
+function vOptions(){
+ if(!S.sent&&!isOrg())return `<div class="card"><h2>Waiting for the organizer</h2><p class="desc">Seyed hasn’t sent any options yet. Switch to “Seyed” in Viewing as to send them.</p></div>`;
+ const best=Math.max(...S.opts.map(fit)),AL={prefer:['good','Preferred'],maybe:['possible','Possible'],no:['bad','Unavailable']},mine=i=>{const v=!isOrg()&&S.resp[S.role]&&S.resp[S.role][i];return v?`<div style="margin-top:4px"><span class="tag ${AL[v][0]}">You: ${AL[v][1]}</span></div>`:''};
+ return `<div class="cols"><div class="card"><h2>${isOrg()?'Proposed times':ORG.name+' proposed '+S.opts.length+' times'} · 60 minutes</h2><p class="desc">${isOrg()?'Each person’s own date, time and zone is shown together. Flagged cells are outside that person’s preferred hours.':'Your own time is outlined in blue. Flagged cells are outside that person’s preferred hours.'}</p>
+ <div class="legend"><span class="tag good">✓ Within preferred hours</span><span class="tag bad">⚑ Outside preferred hours</span></div>
+ ${S.opts.map((m,i)=>optCard(m,i,fit(m)===best&&best>0?'<div class="small muted">Best fit</div>':'')+mine(i)).join('')}
+ <div class="flow">${isOrg()?(S.sent?`<span class="notice okn" style="margin:0">✓ Options sent. Teammates can now respond.</span>`:`<span class="muted small">Options are private until you send them.</span>`):`<span class="notice ${S.resp[S.role]?'okn':'warn'}" style="margin:0">${S.resp[S.role]?'✓ You have responded.':'You haven’t responded yet.'}</span>`}
+ ${isOrg()&&!S.sent?`<button class="btn primary" data-a="send">Send options to team →</button>`:`<button class="btn primary" data-a="tab" data-t="responses">${isOrg()?'Go to responses':S.resp[S.role]?'Review or update response':'Respond'} →</button>`}</div></div>
+ <div><div class="card"><h2>Meeting details</h2><div class="row"><b>Meeting</b><span>Project sync</span></div><div class="row"><b>Duration</b><span>${DUR} minutes</span></div><div class="row"><b>Organizer</b><span>Seyed</span></div><div class="row"><b>Participants</b><span>3 people</span></div></div>
+ ${prefCard()}</div></div>`}
+
+function vResponses(){
+ if(!S.sent)return `<div class="card"><h2>No options to respond to yet</h2><p class="desc">The organizer must send the options first.</p><button class="btn primary" data-a="tab" data-t="options">Back to meeting options</button></div>`;
+ return `<div class="cols"><div>${isOrg()?orgSummary():partForm()}${altCard()}</div>
+ <div><div class="card"><h2>Who has responded</h2>${RP.map(p=>`<div class="row"><b>${p.name}</b><span class="tag ${S.resp[p.id]?'good':''}">${S.resp[p.id]?'Responded':'Waiting'}</span></div>`).join('')}
+ <div class="row"><b>Alternative suggestions</b><span>${S.alts.length}</span></div></div>
+ ${prefCard()}<div class="card"><h2>Prototype control</h2><p class="desc">Not part of the design. Fills in the other teammates so you can test the organizer’s view.</p><button class="btn" data-a="fill">Fill sample responses</button></div></div></div>`}
+
+function partForm(){
+ const p=me(),d=draftOf(p.id),ok=S.opts.every((_,i)=>d[i]),dirty=JSON.stringify(d)!==JSON.stringify(S.resp[p.id]||{});
+ return `<div class="card"><h2>Your response, ${p.name}</h2><p class="desc">Times are shown in your zone (${p.city}, ${abbr(S.opts[0],p.tz)}). Answer every option.</p>
+ ${S.opts.map((m,i)=>`<div class="resp"><b>Option ${i+1}</b> · ${rng(m,p.tz)}${outside(m,p)?' <span class="tag bad">⚑ outside your preferred hours</span>':''}
+ <div class="small muted">Others: ${P.filter(q=>q.id!==p.id).map(q=>`${q.name} ${fT(m,q.tz)} ${fD(m,q.tz).split(',')[0]}`).join(' · ')}</div>
+ <div class="choices" role="group" aria-label="Option ${i+1}">${Object.entries(ANS).map(([c,[v,l]])=>`<button class="${c}" data-a="ans" data-i="${i}" data-v="${v}" aria-pressed="${d[i]===v}">${l}</button>`).join('')}</div></div>`).join('')}
+ <div class="flow"><span class="muted small">${ok?(!S.resp[p.id]?'Ready to submit.':dirty?'You have unsaved changes.':'✓ Submitted. Change an answer to update it until the meeting is confirmed.'):'Answer all options to submit. If none work, suggest another time below.'}</span>
+ <button class="btn primary" data-a="submit" ${ok&&dirty?'':'disabled'}>${S.resp[p.id]?'Update response':'Submit response'}</button></div></div>`}
+
+function orgSummary(){
+ return `<div class="card"><h2>Response summary</h2><p class="desc">Each person’s answer for each option.</p><div style="overflow-x:auto"><table><tr><th>Option</th>${RP.map(p=>`<th>${p.name}</th>`).join('')}</tr>
+ ${S.opts.map((m,i)=>`<tr><td><b>${i+1}</b> ${fD(m,ORG.tz)} ${fT(m,ORG.tz)}</td>${RP.map(p=>{const r=S.resp[p.id],v=r&&r[i],c={prefer:'good',maybe:'possible',no:'bad'}[v];return `<td>${v?`<span class="tag ${c}">${{prefer:'Preferred',maybe:'Possible',no:'Unavailable'}[v]}</span>`:'<span class="muted">—</span>'}</td>`}).join('')}</tr>`).join('')}</table></div>
+ <div class="flow"><span class="muted small">${RP.filter(p=>!S.resp[p.id]).length?'Waiting on: '+RP.filter(p=>!S.resp[p.id]).map(p=>p.name).join(', '):'Everyone has responded.'}</span><button class="btn primary" data-a="tab" data-t="history">Review history →</button></div></div>`}
+
+function altCard(){
+ const p=me(),def=new Date(S.opts[0]+864e5*2),v=`${def.getUTCFullYear()}-${z2(def.getUTCMonth()+1)}-${z2(def.getUTCDate())}`;
+ const list=S.alts.map((a,k)=>`<div class="resp"><b>${pid(a.by).name}</b> suggests ${rng(a.ms,ORG.tz)}<div class="small muted">${a.note?'“'+esc(a.note)+'”':'No note'}</div>${cells(a.ms)}
+ ${isOrg()?(a.added?'<span class="tag good">Added as an option</span>':`<button class="btn" style="margin-top:8px" data-a="addAlt" data-k="${k}">Add as Option ${S.opts.length+1}</button>`):(a.added?'<span class="tag good">Organizer added it</span>':'<span class="tag">Awaiting organizer</span>')}</div>`).join('');
+ return `<div class="card"><h2>Suggest another time</h2><p class="desc">${isOrg()?'Suggestions from teammates appear here.':'If none of the options works. Enter a time in your own zone ('+p.city+').'}</p>
+ ${list}
+ ${isOrg()?'':`<label>Date and time (${abbr(S.opts[0],p.tz)})<input class="field" type="datetime-local" id="altDt" value="${v}T09:00"></label><label>Note to organizer (optional)<input class="field" id="altNote" maxlength="120" placeholder="e.g. Mornings work better for me"></label><button class="btn" data-a="suggest">Submit suggestion</button>`}</div>`}
+
+function vHistory(){
+ if(!isOrg())return `<div class="card"><h2>Organizer-only view</h2><p class="desc">The meeting history helps the organizer see who has repeatedly received inconvenient times. Switch to Seyed to view it.</p></div>`;
+ const cnt=P.map(p=>HIST.filter(h=>outside(h,p)).length),mx=Math.max(...cnt),top=P.filter((_,i)=>cnt[i]===mx&&mx>0).map(p=>p.name);
+ return `<div class="cols"><div class="card"><h2>Recurring meeting history</h2><p class="desc">Past meetings that fell outside each person’s preferred hours (last ${HIST.length}).</p>
+ <div class="people">${P.map((p,i)=>`<div class="person"><b>${p.name}</b><small>${p.city}</small><div class="time">${cnt[i]} of ${HIST.length}</div><small>outside preferred hours</small><div class="bar" role="img" aria-label="${cnt[i]} of ${HIST.length}"><i style="width:${cnt[i]/HIST.length*100}%"></i></div></div>`).join('')}</div>
+ <h3>Previous meetings</h3><div style="overflow-x:auto"><table><tr><th>Date</th>${P.map(p=>`<th>${p.city}</th>`).join('')}</tr>${HIST.map(h=>`<tr><td>${fD(h,ORG.tz)}</td>${P.map(p=>`<td>${fT(h,p.tz)}${outside(h,p)?' <span class="tag bad">⚑</span>':''}</td>`).join('')}</tr>`).join('')}</table></div>
+ <div class="notice warn">${top.length?`${top.join(' and ')} ${top.length>1?'have':'has'} had the most meetings outside preferred hours (${mx} of ${HIST.length}). Consider this when choosing the next time.`:'No one has had meetings outside preferred hours.'}</div>
+ <div class="flow"><button class="btn" data-a="tab" data-t="responses">← Responses</button><button class="btn primary" data-a="tab" data-t="confirm">Continue to confirmation →</button></div></div>
+ <div>${prefCard()}
+ <div class="card"><h2>How to use this</h2><p class="notice" style="margin:0">History is context only. The team still decides, and no one is excluded by a score.</p></div></div></div>`}
+
+function vConfirm(){
+ if(S.done!==null){const m=S.opts[S.done];return `<div class="card"><div class="confirmed"><h2>✓ Meeting confirmed</h2><p>This time is final.</p><div class="row"><b>Your time</b><span>${rng(m,me().tz)}</span></div>${cells(m)}
+ ${isOrg()?`<button class="btn" style="margin-top:12px" data-a="reopen">Reopen (back to proposal)</button>`:'<p class="muted small">Only the organizer can change a confirmed meeting.</p>'}</div></div>`}
+ if(!isOrg())return `<div class="card"><h2>Not confirmed yet</h2><div class="notice warn">${S.sent?'This is still a proposal. Seyed will confirm one time after reviewing responses.':'Nothing has been proposed yet.'} Status: <b>Pending</b></div></div>`;
+ if(!S.sent)return `<div class="card"><h2>Nothing to confirm</h2><p class="desc">Send options to the team first.</p><button class="btn primary" data-a="tab" data-t="options">Go to meeting options</button></div>`;
+ const k=S.pick,c=k!==null&&tally(k),warn=c&&(c.no||c.none)?`${c.no?c.no+' unavailable. ':''}${c.none?c.none+' not yet responded.':''} You can still confirm.`:'';
+ return `<div class="card"><h2>Choose the final time</h2><p class="desc">Select one option, then confirm. Participants will see it as final.</p>
+ ${S.opts.map((m,i)=>{const t=tally(i);return `<label class="option ${k===i?'sel':''}" style="cursor:pointer;margin:8px 0;color:var(--text)"><span><input type="radio" name="pick" data-a="pick" data-i="${i}" ${k===i?'checked':''}> <b>Option ${i+1}</b><small>${fD(m,ORG.tz)} ${fT(m,ORG.tz)} ${abbr(m,ORG.tz)}</small></span><span class="small">${P.map(p=>fT(m,p.tz)+' '+p.city.split(' ')[0]).join(' · ')}</span><span class="small">${t.prefer} preferred · ${t.maybe} possible · ${t.no} unavailable${t.none?' · '+t.none+' waiting':''}</span></label>`}).join('')}
+ ${warn?`<div class="notice warn">${warn}</div>`:''}
+ <div class="flow"><span class="muted small">${k===null?'Select an option to enable confirmation.':'Option '+(k+1)+' selected.'}</span><button class="btn ok" data-a="confirm" ${k===null?'disabled':''}>Confirm meeting ✓</button></div></div>`}
+
+/* ---------- Render ---------- */
+function tick(){document.getElementById('clocks').innerHTML=P.map(p=>`<div class="clock"><span>${p.city}, ${p.cc}</span><b>${fT(Date.now(),p.tz)}</b></div>`).join('')}
+setInterval(tick,15000);
+function render(){
+ tick();
+ const t=S.tab,idx=ORDER.indexOf(t);
+ document.getElementById('roles').innerHTML=P.map(p=>`<button data-a="role" data-r="${p.id}" aria-pressed="${S.role===p.id}">${p.name}${p.org?' (organizer)':''}</button>`).join('');
+ document.getElementById('nav').innerHTML=ORDER.map(k=>`<button class="nav" data-a="tab" data-t="${k}" ${k===t?'aria-current="page"':''}>${TABS[k][0]}</button>`).join('');
+ document.getElementById('title').textContent=TABS[t][0];document.getElementById('subtitle').textContent=TABS[t][1];
+ const st=document.getElementById('status');st.textContent=S.done!==null?'Confirmed · final':S.sent?'Proposed · not final':'Draft · not sent';st.className='status'+(S.done!==null?' final':'');
+ const reach=[true,S.sent,S.sent&&Object.keys(S.resp).length>0,S.done!==null];
+ document.getElementById('steps').innerHTML=ORDER.map((_,i)=>`<i class="${reach[i]||i<=idx&&i<2?'on':''}"></i>`).join('');
+ document.getElementById('view').innerHTML={options:vOptions,responses:vResponses,history:vHistory,confirm:vConfirm}[t]();
+}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT'||el.tagName==='SELECT'||el.disabled)return;act(el)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='pick'){S.pick=+t.dataset.i;render()}});
+function act(el){const a=el.dataset.a,d=el.dataset;
+ if(a==='role'){S.role=d.r;if(S.tab==='history'&&!isOrg())S.tab='options'}
+ else if(a==='tab'){S.tab=d.t}
+ else if(a==='send'){S.sent=true;toast('Options sent to the team');}
+ else if(a==='ans'){S.draft[S.role]={...draftOf(S.role),[d.i]:d.v}}
+ else if(a==='submit'){S.resp[S.role]={...draftOf(S.role)};delete S.draft[S.role];toast('Response submitted')}
+ else if(a==='suggest'){const v=document.getElementById('altDt').value;if(!v)return toast('Choose a date and time first');S.alts.push({by:S.role,ms:toUtc(v,me().tz),note:document.getElementById('altNote').value.trim()});toast('Suggestion sent to the organizer')}
+ else if(a==='addAlt'){const a2=S.alts[+d.k];S.opts.push(a2.ms);a2.added=true;S.resp={};S.draft={};toast('Added as Option '+S.opts.length+'. Responses cleared so everyone can answer it.')}
+ else if(a==='fill'){RP.filter(p=>p.id!==S.role).forEach(p=>{delete S.draft[p.id];S.resp[p.id]=Object.fromEntries(S.opts.map((m,i)=>[i,!outside(m,p)?'prefer':(hourOf(m,p.tz)>=6&&hourOf(m,p.tz)<23?'maybe':'no')]))});toast('Sample responses added')}
+ else if(a==='confirm'){S.done=S.pick;toast('Meeting confirmed')}
+ else if(a==='reopen'){S.done=null;toast('Back to proposal')}
+ render();if(a==='tab'||a==='role')window.scrollTo({top:0})}
+document.getElementById('reset').onclick=()=>{S=fresh();render();toast('Demo reset')};
+const mo=document.getElementById('modal');document.getElementById('scenario').onclick=()=>{mo.classList.add('show');document.getElementById('close').focus()};
+document.getElementById('close').onclick=()=>mo.classList.remove('show');mo.onclick=e=>{if(e.target===mo)mo.classList.remove('show')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')mo.classList.remove('show')});
+render();
+</script></body></html>
